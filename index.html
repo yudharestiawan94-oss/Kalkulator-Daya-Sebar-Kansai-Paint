@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Jaya Warna — Konsultasi & Hitung Kebutuhan Cat Anda</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Config for Dark Mode & Brand Colors -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        jw: {
+                            navy: '#0B2E6B',
+                            blue: '#0284C7',
+                            lightBlue: '#E0F2FE',
+                            red: '#E11D48',
+                            orange: '#F97316',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Glassmorphism & Soft UI Enhancements */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 30px -10px rgba(11, 46, 107, 0.12);
+        }
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+        }
+        .bg-hero-light {
+            background: radial-gradient(circle at 10% 10%, rgba(2, 132, 199, 0.14), transparent 40%),
+                        radial-gradient(circle at 90% 15%, rgba(249, 115, 22, 0.12), transparent 35%),
+                        radial-gradient(circle at 50% 90%, rgba(11, 46, 107, 0.08), transparent 45%),
+                        #F4F7FB;
+        }
+        .dark .bg-hero-light {
+            background: radial-gradient(circle at 10% 10%, rgba(2, 132, 199, 0.22), transparent 40%),
+                        radial-gradient(circle at 90% 15%, rgba(249, 115, 22, 0.15), transparent 35%),
+                        radial-gradient(circle at 50% 90%, rgba(15, 23, 42, 0.9), transparent 45%),
+                        #0B1120;
+        }
+        /* Custom Scrollbar for horizontal chips */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Smooth fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.28s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-hero-light text-slate-800 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Toast Notification (Pengganti alert()) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-jw-navy dark:bg-sky-600 text-white text-sm font-medium shadow-xl flex items-center gap-2 transition-all">
+        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span id="toast-msg">Berhasil disalin!</span>
+    </div>
+
+    <!-- Header & Branding -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-200/60 dark:border-slate-700/50 rounded-b-3xl">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+            <!-- Logo Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-jw-navy via-jw-blue to-sky-500 flex items-center justify-center shadow-lg shadow-jw-blue/25 relative overflow-hidden shrink-0">
+                    <!-- Aksen lengkungan merah-oranye khas Jaya Warna -->
+                    <div class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gradient-to-br from-jw-orange to-jw-red opacity-90"></div>
+                    <span class="text-white font-extrabold text-lg sm:text-xl tracking-tighter relative z-10">JW</span>
+                </div>
+                <div class="leading-tight">
+                    <h1 class="text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-jw-navy dark:text-white flex items-center gap-1.5 flex-wrap">
+                        <span>Jaya <span class="text-jw-red dark:text-orange-400">Warna</span></span>
+                        <span class="hidden sm:inline-block text-slate-300 dark:text-slate-600 font-normal">|</span>
+                        <span class="text-xs sm:text-sm font-semibold text-jw-blue dark:text-sky-400">Toko Cat Inspirasi</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">Konsultasi &amp; Hitung Kebutuhan Cat Anda</p>
+                </div>
+            </div>
+
+            <!-- Dark/Light Toggle -->
+            <button id="theme-toggle" type="button" aria-label="Ubah Tema" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-300 transition-colors shadow-sm shrink-0">
+                <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+                <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Banner Info Toleransi -10% -->
+        <div class="rounded-2xl bg-gradient-to-r from-jw-navy to-jw-blue p-4 sm:p-5 text-white shadow-lg shadow-jw-navy/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-white/15 shrink-0 mt-0.5">
+                    <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold">Kalkulator Daya Sebar Cat Kansai Paint</h2>
+                    <p class="text-xs sm:text-sm text-sky-100 mt-0.5 leading-relaxed">
+                        Semua perhitungan daya sebar telah <strong>disesuaikan (dikurangi 10%)</strong> sebagai toleransi pengaplikasian di lapangan agar Anda tidak kekurangan cat saat proses pengecatan.
+                    </p>
+                </div>
+            </div>
+            <div class="shrink-0 flex items-center gap-2 bg-white/15 px-3 py-1.5 rounded-xl text-xs font-semibold self-start sm:self-center">
+                <span class="w-2 h-2 rounded-full bg-jw-orange animate-pulse"></span>
+                <span>Toleransi Aman -10%</span>
+            </div>
+        </div>
+
+        <!-- Step 1: Pilih Kategori & Jenis Cat -->
+        <section class="glass-card rounded-3xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-jw-navy dark:bg-sky-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <h3 class="text-base sm:text-lg font-bold text-jw-navy dark:text-white">Pilih Jenis Cat Kansai Paint</h3>
+                </div>
+                <span id="product-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">Menampilkan 21 produk</span>
+            </div>
+
+            <!-- Category Tabs -->
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Product Buttons Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Selected Product Quick Bar + Detail Toggle -->
+            <div id="selected-product-bar" class="mt-3 p-4 rounded-2xl bg-sky-50/90 dark:bg-slate-800/80 border border-sky-200/80 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="sel-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-jw-orange text-white">Premium</span>
+                        <span id="sel-category" class="text-xs font-semibold text-jw-blue dark:text-sky-400">Eksterior</span>
+                    </div>
+                    <h4 id="sel-name" class="text-base font-bold text-jw-navy dark:text-white mt-1">Kansai Diamond Shield 12-in-1</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                        Daya sebar katalog: <span id="sel-raw-spread" class="font-semibold">12-14 m²/L</span> •
+                        Toleransi (-10%): <span id="sel-adj-spread" class="font-bold text-jw-red dark:text-orange-400">10,8 - 12,6 m²/L (rata-rata 11,7)</span>
+                    </p>
+                </div>
+                <button id="toggle-detail-btn" type="button" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-700 hover:bg-sky-100 dark:hover:bg-slate-600 text-jw-navy dark:text-white text-xs sm:text-sm font-bold border border-sky-200 dark:border-slate-600 shadow-sm transition-all">
+                    <svg class="w-4 h-4 text-jw-blue dark:text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span id="toggle-detail-text">Lihat Detail Produk</span>
+                </button>
+            </div>
+
+            <!-- Collapsible Product Detail Panel -->
+            <div id="product-detail-panel" class="hidden animate-fade rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 p-4 sm:p-5 space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
+                        <div class="text-slate-500 dark:text-slate-400">Daya Sebar Katalog</div>
+                        <div id="det-raw" class="font-bold text-slate-800 dark:text-white mt-0.5 text-sm">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200/60 dark:border-orange-800/50">
+                        <div class="text-orange-700 dark:text-orange-300">Toleransi (-10%)</div>
+                        <div id="det-adj" class="font-bold text-jw-red dark:text-orange-400 mt-0.5 text-sm">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
+                        <div class="text-slate-500 dark:text-slate-400">Waktu Pengeringan</div>
+                        <div id="det-dry" class="font-bold text-slate-800 dark:text-white mt-0.5 text-sm">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
+                        <div class="text-slate-500 dark:text-slate-400">Kemasan Tersedia</div>
+                        <div id="det-pack" class="font-bold text-slate-800 dark:text-white mt-0.5 text-sm">-</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="space-y-3">
+                        <div>
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-jw-blue dark:text-sky-400">Fungsi Produk</h5>
+                            <p id="det-func" class="text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">-</p>
+                        </div>
+                        <div>
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-jw-blue dark:text-sky-400">Rekomendasi Sistem Pengecatan</h5>
+                            <p id="det-sys" class="text-slate-600 dark:text-slate-300 mt-1 leading-relaxed bg-sky-50/70 dark:bg-slate-800/70 p-2.5 rounded-xl border border-sky-100 dark:border-slate-700">-</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-jw-blue dark:text-sky-400">Keunggulan Utama</h5>
+                        <ul id="det-pros" class="mt-1.5 space-y-1.5 text-slate-600 dark:text-slate-300 text-xs sm:text-sm list-disc list-inside">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2 & 3 Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Calculator Inputs -->
+            <section class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-xl bg-jw-navy dark:bg-sky-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+                        <h3 class="text-base sm:text-lg font-bold text-jw-navy dark:text-white">Hitung Luas &amp; Lapisan</h3>
+                    </div>
+                </div>
+
+                <!-- Calculator Mode Switcher -->
+                <div class="grid grid-cols-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 gap-1.5">
+                    <button id="tab-bidang" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-700 text-jw-navy dark:text-white shadow-sm">
+                        📐 Kalkulator Bidang
+                    </button>
+                    <button id="tab-ruang" type="button" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-jw-navy dark:hover:text-white">
+                        🏠 Kalkulator Ruang
+                    </button>
+                </div>
+
+                <!-- Mode 1: Kalkulator Bidang -->
+                <div id="panel-bidang" class="space-y-4 animate-fade">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Masukkan ukuran bidang (Panjang × Tinggi/Lebar) atau langsung total luas.</p>
+                        <button id="btn-toggle-direct-area" type="button" class="text-xs font-bold text-jw-blue dark:text-sky-400 hover:underline shrink-0 ml-2">
+                            Input Luas Langsung
+                        </button>
+                    </div>
+
+                    <!-- Multi-bidang Container -->
+                    <div id="bidang-multi-wrap" class="space-y-3">
+                        <div id="bidang-list" class="space-y-2.5">
+                            <!-- Rows injected by JS -->
+                        </div>
+                        <button id="btn-add-bidang" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-slate-700 text-jw-blue dark:text-sky-400 text-xs font-bold border border-sky-200 dark:border-slate-700 transition-colors">
+                            <span>+ Tambah Bidang Lain</span>
+                        </button>
+                    </div>
+
+                    <!-- Direct Area Input (Hidden by default) -->
+                    <div id="bidang-direct-wrap" class="hidden space-y-2">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Total Luas Bidang (m²)</label>
+                        <input id="input-direct-area" type="number" min="0" step="0.1" value="30" placeholder="Contoh: 45" class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-jw-blue">
+                    </div>
+
+                    <!-- Optional Deduction for Bidang -->
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Pengurangan Area Tidak Dicat (Opsional, m²)</label>
+                        <input id="input-bidang-deduct" type="number" min="0" step="0.1" value="0" placeholder="Misal: pintu/jendela 3.5 m²" class="w-full sm:w-1/2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-jw-blue">
+                    </div>
+                </div>
+
+                <!-- Mode 2: Kalkulator Ruang -->
+                <div id="panel-ruang" class="hidden space-y-4 animate-fade">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Panjang Ruang (m)</label>
+                            <input id="ruang-p" type="number" min="0" step="0.1" value="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-jw-blue">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Lebar Ruang (m)</label>
+                            <input id="ruang-l" type="number" min="0" step="0.1" value="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-jw-blue">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tinggi Dinding (m)</label>
+                            <input id="ruang-t" type="number" min="0" step="0.1" value="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-jw-blue">
+                        </div>
+                    </div>
+
+                    <!-- Ceiling Checkbox -->
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-sky-50/70 dark:bg-slate-800/70 border border-sky-200/70 dark:border-slate-700 cursor-pointer select-none">
+                        <input id="ruang-plafon" type="checkbox" class="w-4 h-4 rounded accent-jw-blue">
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">Ikut Hitung Plafon / Langit-langit? (Panjang × Lebar)</span>
+                    </label>
+
+                    <!-- Deductions: Doors & Windows -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-2">
+                            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Kurangi Pintu</div>
+                            <div class="flex items-center gap-2">
+                                <input id="pintu-qty" type="number" min="0" value="1" class="w-16 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 text-xs font-semibold text-center">
+                                <span class="text-xs text-slate-500">×</span>
+                                <input id="pintu-area" type="number" min="0" step="0.1" value="2" class="w-20 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 text-xs font-semibold text-center">
+                                <span class="text-xs text-slate-500">m²</span>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-2">
+                            <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Kurangi Jendela</div>
+                            <div class="flex items-center gap-2">
+                                <input id="jendela-qty" type="number" min="0" value="1" class="w-16 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 text-xs font-semibold text-center">
+                                <span class="text-xs text-slate-500">×</span>
+                                <input id="jendela-area" type="number" min="0" step="0.1" value="1.5" class="w-20 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 text-xs font-semibold text-center">
+                                <span class="text-xs text-slate-500">m²</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Luas Ruang -->
+                    <div id="ruang-summary-box" class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/90 rounded-xl p-3 space-y-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Pilihan Jumlah Lapisan -->
+                <div class="pt-4 border-t border-slate-200/70 dark:border-slate-700/70 space-y-2.5">
+                    <label class="block text-xs sm:text-sm font-bold text-jw-navy dark:text-white">Pilih Jumlah Lapisan Pengecatan</label>
+                    <div id="coats-group" class="grid grid-cols-3 gap-2.5">
+                        <button type="button" data-coats="1" class="coat-btn py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                            1x Lapis
+                        </button>
+                        <button type="button" data-coats="2" class="coat-btn py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all bg-jw-navy text-white border-jw-navy shadow-md shadow-jw-navy/20">
+                            2x Lapis
+                        </button>
+                        <button type="button" data-coats="3" class="coat-btn py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                            3x Lapis
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Results & Package Confirmation -->
+            <section class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-6 space-y-5 lg:sticky lg:top-24">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-jw-orange to-jw-red text-white text-xs font-bold flex items-center justify-center">3</span>
+                    <h3 class="text-base sm:text-lg font-bold text-jw-navy dark:text-white">Hasil &amp; Konfirmasi Kemasan</h3>
+                </div>
+
+                <!-- Summary Metric Card -->
+                <div class="rounded-2xl bg-gradient-to-br from-jw-navy via-jw-blue to-sky-600 p-5 text-white shadow-lg space-y-3">
+                    <div class="flex items-center justify-between text-xs text-sky-100">
+                        <span>Total Luas Bersih</span>
+                        <span id="res-coats-label" class="px-2 py-0.5 rounded-full bg-white/20 font-semibold">2x Lapis</span>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <div>
+                            <div id="res-area" class="text-2xl font-extrabold">38,5 m²</div>
+                            <div class="text-[11px] text-sky-100">Luas bidang × <span id="res-coats-num">2</span> = <span id="res-total-area">77,0 m²</span></div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] text-sky-100">Kebutuhan Cat</div>
+                            <div id="res-qty" class="text-3xl font-extrabold text-amber-300">6,6 L</div>
+                        </div>
+                    </div>
+                    <div class="pt-2.5 border-t border-white/20 text-[11px] text-sky-100 flex items-center justify-between">
+                        <span>Rentang aman (-10%):</span>
+                        <span id="res-range" class="font-bold text-white">6,1 - 7,1 L</span>
+                    </div>
+                </div>
+
+                <!-- Pilihan Konfirmasi Kemasan -->
+                <div class="space-y-2.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Konfirmasi Pilihan Kemasan</label>
+                    <div id="pack-options" class="flex flex-wrap gap-2">
+                        <!-- Populated by JS -->
+                    </div>
+                    <!-- Pack Recommendation Output -->
+                    <div id="pack-result-box" class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 space-y-1.5">
+                        <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                            <span id="pack-mode-title">Rekomendasi Paling Efisien:</span>
+                        </div>
+                        <div id="pack-breakdown" class="text-base font-extrabold text-slate-900 dark:text-white">-</div>
+                        <div id="pack-waste" class="text-xs text-emerald-700 dark:text-emerald-400">-</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-2.5 pt-1">
+                    <button id="btn-wa" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-5.824 4.74-10.563 10.564-10.563 5.826 0 10.564 4.738 10.564 10.564 0 5.826-4.74 10.562-10.564 10.562z"/></svg>
+                        <span>Kirim Konsultasi ke WhatsApp Jaya Warna</span>
+                    </button>
+                    <button id="btn-copy" type="button" class="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>Salin Hasil Perhitungan</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 border-t border-slate-200/70 dark:border-slate-800 py-6 px-4 text-center space-y-1.5">
+        <p class="text-sm font-bold text-jw-navy dark:text-white">Jaya Warna — Toko Cat Inspirasi • Blora, Jawa Tengah</p>
+        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
+            Catatan: Daya sebar aktual dapat berbeda tergantung kondisi permukaan, daya serap bidang, alat, metode aplikasi, dan ketebalan lapisan. Selalu ikuti petunjuk pada kemasan produk resmi.
+        </p>
+    </footer>
+
+    <script>
+        // Data lengkap 21 produk Kansai Paint (tanpa Thinner)
+        const PRODUCTS = [
+            {
+                id: 'diamond-12',
+                name: 'Kansai Diamond Shield 12-in-1',
+                category: 'Eksterior',
+                tier: 'Premium',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'L',
+                dryTime: '2 jam',
+                packs: [2.5, 20],
+                func: 'Melindungi dinding luar rumah dari cuaca sekaligus membantu menjaga tampilan tetap bersih dan nyaman.',
+                pros: [
+                    '12 fitur unggulan dalam satu produk',
+                    'Cooltech membantu menurunkan panas hingga 5°C',
+                    'DirtGuard membantu dinding tampak bersih lebih lama',
+                    'Garansi 12 tahun dan Singapore Green Label',
+                    'Tahan cuaca ekstrem, tidak cepat pudar',
+                    'Mudah dibersihkan, cepat kering, daya tutup sangat baik',
+                    'Semi-gloss tanpa tambahan timbal & merkuri'
+                ],
+                system: '1x KANSAI PLASTER Primer, lalu 2x Diamond Shield 12-in-1.'
+            },
+            {
+                id: 'diamond',
+                name: 'Kansai Diamond Shield',
+                category: 'Eksterior',
+                tier: 'Premium',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'L',
+                dryTime: '2 jam',
+                packs: [2.5, 20],
+                func: 'Perlindungan dinding luar rumah terhadap cuaca, jamur, dan lumut.',
+                pros: [
+                    'Garansi 12 tahun',
+                    'Singapore Green Label',
+                    'Tahan cuaca ekstrem, anti jamur dan lumut',
+                    'VOC rendah dan daya tutup sangat baik',
+                    'Cepat kering, semi-gloss, wangi apel',
+                    'Tersedia puluhan ribu warna tinting'
+                ],
+                system: '1x KANSAI PLASTER Primer, lalu 2x Diamond Shield.'
+            },
+            {
+                id: 'splesh',
+                name: 'Kansai Splesh',
+                category: 'Eksterior',
+                tier: 'Premium',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'L',
+                dryTime: '2 jam',
+                packs: [2.5, 20],
+                func: 'Melapisi dinding luar agar tahan cuaca dan lebih mudah dirawat.',
+                pros: [
+                    'Daya tahan 8 tahun',
+                    'Singapore Green Label',
+                    '100% resin acrylic dengan VOC rendah',
+                    'Tahan segala cuaca dan tidak menyerap debu',
+                    'Mudah dibersihkan, tahan jamur dan lumut',
+                    'Warna tidak cepat pudar, semi-gloss'
+                ],
+                system: '1x KANSAI MASONRY SEALER, lalu 2x Kansai Splesh.'
+            },
+            {
+                id: 'property-ext',
+                name: 'Kansai Property Eksterior',
+                category: 'Eksterior',
+                tier: 'Populer',
+                minSpread: 7,
+                maxSpread: 9,
+                unit: 'kg',
+                dryTime: '2 jam',
+                packs: [5, 25],
+                func: 'Pilihan cat dinding luar untuk perlindungan cuaca dan tampilan rumah.',
+                pros: [
+                    'Tahan segala cuaca',
+                    'Warna tidak cepat pudar',
+                    'Daya sebar luas dan daya tutup baik',
+                    'Dapat dibersihkan dan mudah diaplikasikan',
+                    'Cepat kering, hasil akhir matt',
+                    'Wangi apel, tersedia belasan ribu warna tinting'
+                ],
+                system: '1x KANSAI HI-SEALER, lalu 2x Property Eksterior.'
+            },
+            {
+                id: 'pearl-sheen',
+                name: 'Kansai Pearl Sheen Anti Virus',
+                category: 'Interior',
+                tier: 'Premium',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'L',
+                dryTime: '2 jam',
+                packs: [2.5, 20],
+                func: 'Untuk ruang dalam rumah yang mengutamakan kemudahan perawatan dan kebersihan permukaan dinding.',
+                pros: [
+                    'Teknologi Anti-Virus Silver Ion',
+                    'Garansi 12 tahun',
+                    'Anti noda dan mudah dibersihkan',
+                    'Tahan gosokan, anti lumut dan jamur',
+                    'Tidak beracun, tanpa timbal & merkuri',
+                    'Cepat kering, daya tutup superior, semi-kilap'
+                ],
+                system: '1x KANSAI PLASTER Primer, lalu 2x Pearl Sheen Anti Virus.'
+            },
+            {
+                id: 'splesh-glimmer',
+                name: 'Kansai Splesh Glimmer',
+                category: 'Interior',
+                tier: 'Premium',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'L',
+                dryTime: '2 jam',
+                packs: [2.5, 20],
+                func: 'Memberi tampilan kilap tinggi pada dinding serta dapat diaplikasikan pada besi, kayu, dan permukaan lainnya sesuai petunjuk.',
+                pros: [
+                    'Hasil sangat mengkilap',
+                    'Tahan noda dan mudah dibersihkan',
+                    'Teknologi water-based Jepang',
+                    'Ramah lingkungan & daya tutup sangat baik',
+                    'Tahan segala cuaca dan cepat kering'
+                ],
+                system: '1x KANSAI ALKALI PRIMER, lalu 2x Splesh Glimmer.'
+            },
+            {
+                id: 'rubymatt',
+                name: 'Kansai RUBYMatt',
+                category: 'Interior',
+                tier: 'Premium',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'L',
+                dryTime: '2 jam',
+                packs: [2.5, 20],
+                func: 'Untuk dinding interior yang menginginkan hasil matt elegan dan perawatan mudah.',
+                pros: [
+                    'Garansi 12 tahun',
+                    'Tidak cepat kotor dan mudah dibersihkan',
+                    'Tahan gosokan, anti jamur & lumut',
+                    'Menyamarkan sapuan kuas atau acian tidak rata',
+                    'Anti kuman dan bakteri, wangi apel',
+                    'Ramah lingkungan tanpa timbal & merkuri'
+                ],
+                system: '1x KANSAI PLASTER Primer, lalu 2x RUBYMatt.'
+            },
+            {
+                id: 'ecoclean',
+                name: 'Kansai Ecoclean',
+                category: 'Interior',
+                tier: 'Superior',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'L',
+                dryTime: '2 jam',
+                packs: [2.5, 20],
+                func: 'Membantu menjaga dinding interior tetap bersih karena noda dan kotoran lebih mudah dibersihkan.',
+                pros: [
+                    'Teknologi Anti Noda Easy Wipe',
+                    'Daya tahan 8 tahun',
+                    'Noda tidak mudah menempel',
+                    'Tahan gosokan, jamur, & lumut',
+                    'VOC rendah, ramah lingkungan',
+                    'Daya tutup baik, cepat kering, semi-gloss'
+                ],
+                system: '1x KANSAI ALKALI Primer, lalu 2x Ecoclean.'
+            },
+            {
+                id: 'anti-mosquito',
+                name: 'Kansai Anti Mosquito',
+                category: 'Interior',
+                tier: 'Superior',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'L',
+                dryTime: '4 jam',
+                packs: [2.5, 20],
+                func: 'Pilihan pelapis dinding interior untuk rumah yang mengutamakan kenyamanan keluarga.',
+                pros: [
+                    'Teknologi anti-nyamuk',
+                    'Aman untuk keluarga dan hewan peliharaan menurut materi produk',
+                    'Anti jamur dan lumut',
+                    'Warna tahan lama & daya tutup baik',
+                    'Dapat dibersihkan, hasil akhir matt',
+                    'Wangi apel'
+                ],
+                system: '1x HI-SEALER, lalu 2x Kansai Anti Mosquito.'
+            },
+            {
+                id: 'property-int',
+                name: 'Kansai Property Interior',
+                category: 'Interior',
+                tier: 'Populer',
+                minSpread: 8,
+                maxSpread: 10,
+                unit: 'kg',
+                spreadUnit: 'L',
+                dryTime: '2 jam',
+                packs: [5, 25],
+                func: 'Untuk dinding dalam rumah dengan fokus pada kebersihan dan tampilan sehari-hari.',
+                pros: [
+                    'Teknologi anti kuman & bakteri (materi menyebut 99,9%)',
+                    'Daya tutup bagus dan warna tahan lama',
+                    'Ramah lingkungan tanpa timbal & merkuri',
+                    'Dapat dibersihkan dan cepat kering',
+                    'Hasil akhir matt, wangi apel',
+                    'Tersedia belasan ribu warna tinting'
+                ],
+                system: '1x HI-SEALER, lalu 2x Kansai Property.'
+            },
+            {
+                id: 'tropic',
+                name: 'Kansai Tropic',
+                category: 'Interior',
+                tier: 'Populer',
+                minSpread: 7,
+                maxSpread: 10,
+                unit: 'kg',
+                spreadUnit: 'L',
+                dryTime: '2 jam',
+                packs: [5, 25],
+                func: 'Pilihan praktis untuk pengecatan dinding interior dengan harga bersaing.',
+                pros: [
+                    'Mudah diaplikasikan dan minim cipratan',
+                    'Tahan lama dan tahan gosokan',
+                    'Warna-warni indah',
+                    'Hasil akhir matt dan wangi apel',
+                    'Tersedia belasan ribu warna tinting'
+                ],
+                system: '1x HI-SEALER, lalu 2x Kansai Tropic.'
+            },
+            {
+                id: 'ok-100',
+                name: 'OK-100',
+                category: 'Interior',
+                tier: 'Terjangkau',
+                minSpread: 6,
+                maxSpread: 8,
+                unit: 'kg',
+                spreadUnit: 'L',
+                dryTime: '2 jam',
+                packs: [4.5, 18],
+                func: 'Pilihan ekonomis untuk pengecatan dinding interior.',
+                pros: [
+                    'Harga ekonomis',
+                    'Teknologi Jepang Modified Acrylic',
+                    'Mudah diaplikasikan',
+                    'Cepat kering',
+                    'Minim cipratan',
+                    'Hasil akhir matt'
+                ],
+                system: '1x HI-SEALER, lalu 2x OK-100.'
+            },
+            {
+                id: 'rain-block',
+                name: 'Kansai Rain Block',
+                category: 'Anti Bocor',
+                tier: 'Populer',
+                minSpread: 12,
+                maxSpread: 14,
+                unit: 'kg',
+                spreadUnit: 'L',
+                dryTime: '4 jam',
+                packs: [1, 4, 20],
+                func: 'Melapisi area rawan rembes atau bocor pada bangunan.',
+                pros: [
+                    'Fungsi 4-in-1 & kedap air',
+                    'AQUAFLEX BARRIER TECHNOLOGY',
+                    'Sangat elastis, kuat, tidak cepat retak',
+                    'Dapat menutup retak rambut',
+                    'Tahan cuaca, alkali, jamur, & lumut',
+                    'Dapat ditinting >20.000 warna'
+                ],
+                system: 'Aplikasikan 2x lapis Kansai Rain Block.'
+            },
+            {
+                id: 'ftalit',
+                name: 'Kansai Ftalit',
+                category: 'Kayu & Besi',
+                tier: 'Premium',
+                minSpread: 10,
+                maxSpread: 12,
+                unit: 'L',
+                dryTime: '30 menit (kering sentuh)',
+                packs: [1, 5, 20],
+                func: 'Memberi lapisan akhir dekoratif dan perlindungan pada permukaan kayu maupun besi.',
+                pros: [
+                    'Dipercaya sejak 1977',
+                    'Sangat kilap, cepat kering, tahan lama',
+                    'Tidak cepat pudar & daya tutup sangat baik',
+                    'Daya rekat baik dan tahan cuaca',
+                    'Tahan panas hingga 80°C',
+                    'Tersedia 3 tingkat kekilapan'
+                ],
+                system: 'Kayu: 1x Undercoat White. Besi/baja: 1x Zinc Chromate Primer. Lanjut 2x Ftalit.'
+            },
+            {
+                id: 'ftalit-duo',
+                name: 'Kansai Ftalit Duo',
+                category: 'Kayu & Besi',
+                tier: 'Premium',
+                minSpread: 11.9,
+                maxSpread: 11.9,
+                unit: 'L',
+                dryTime: '15 menit (kering sentuh)',
+                packs: [1],
+                func: 'Mempercepat proses pengecatan besi dengan fungsi primer dan topcoat dalam satu produk.',
+                pros: [
+                    'Primer anti-karat & topcoat 2-in-1',
+                    'Tahan karat dan cuaca',
+                    'Hasil sangat kilap, sangat cepat kering',
+                    'Daya rekat & daya tutup sangat baik',
+                    'Tidak cepat menguning',
+                    'Tidak mengandung timbal & logam berat'
+                ],
+                system: '1x METALACT H-5 (bila diperlukan), lalu 2x Ftalit Duo.'
+            },
+            {
+                id: 'property-glozz',
+                name: 'Kansai Property Glozz',
+                category: 'Kayu & Besi',
+                tier: 'Populer',
+                minSpread: 7,
+                maxSpread: 10,
+                unit: 'L',
+                spreadUnit: 'kg',
+                dryTime: '30 menit (kering sentuh)',
+                packs: [1],
+                func: 'Memberi lapisan akhir mengkilap pada permukaan kayu dan besi.',
+                pros: [
+                    'Cepat kering',
+                    'Tahan lama',
+                    'Ekstra kilap',
+                    'Tahan panas hingga 80°C'
+                ],
+                system: '1x Zinc Chromate Primer, lalu 2x Property Glozz.'
+            },
+            {
+                id: 'zinc-chromate',
+                name: 'Kansai Zinc Chromate Primer',
+                category: 'Cat Dasar (Primer)',
+                tier: 'Premium',
+                minSpread: 10,
+                maxSpread: 12,
+                unit: 'kg',
+                dryTime: 'Overnight',
+                packs: [1, 5, 25],
+                func: 'Lapisan dasar sebelum cat akhir untuk membantu melindungi besi dari korosi.',
+                pros: [
+                    'Perlindungan anti-karat sangat baik',
+                    'Daya lekat terbaik',
+                    'Daya tahan tinggi terhadap cuaca',
+                    'Cepat kering',
+                    'Tahan panas hingga 80°C'
+                ],
+                system: 'Bersihkan besi dari kotoran, minyak, debu; aplikasikan 1x Zinc Chromate Primer.'
+            },
+            {
+                id: 'zinc-phosphate',
+                name: 'Kansai Zinc Phosphate Primer',
+                category: 'Cat Dasar (Primer)',
+                tier: 'Premium',
+                minSpread: 10,
+                maxSpread: 12,
+                unit: 'kg',
+                dryTime: 'Overnight',
+                packs: [1, 5, 25],
+                func: 'Lapisan dasar antikarat untuk permukaan besi sebelum cat akhir.',
+                pros: [
+                    'Anti-karat sangat baik',
+                    'Ramah lingkungan',
+                    'Daya lekat baik',
+                    'Tahan cuaca & panas hingga 80°C',
+                    'Cepat kering'
+                ],
+                system: 'Bersihkan besi; aplikasikan 1x Zinc Phosphate Primer.'
+            },
+            {
+                id: 'antirust-zinc',
+                name: 'Kansai Antirust Zinc Chromate Primer',
+                category: 'Cat Dasar (Primer)',
+                tier: 'Menengah',
+                minSpread: 10,
+                maxSpread: 12,
+                unit: 'kg',
+                dryTime: 'Overnight',
+                packs: [1, 5, 25],
+                func: 'Lapisan dasar antikarat untuk berbagai pekerjaan pengecatan besi dan logam.',
+                pros: [
+                    'Perlindungan anti-karat baik',
+                    'Daya lekat baik',
+                    'Tahan cuaca',
+                    'Cepat kering',
+                    'Mudah diaplikasikan'
+                ],
+                system: 'Bersihkan besi; aplikasikan 1x Antirust Zinc Chromate Primer.'
+            },
+            {
+                id: 'metal-z100',
+                name: 'Kansai Metal Primer Z-100',
+                category: 'Cat Dasar (Primer)',
+                tier: 'Ekonomis',
+                minSpread: 10,
+                maxSpread: 12,
+                unit: 'kg',
+                dryTime: 'Overnight',
+                packs: [1, 5, 25],
+                func: 'Lapisan dasar ekonomis untuk membantu melindungi besi dari karat.',
+                pros: [
+                    'Kualitas antikarat baik',
+                    'Daya lekat baik',
+                    'Cepat kering',
+                    'Mudah diaplikasikan'
+                ],
+                system: 'Bersihkan besi; aplikasikan 1x Metal Primer Z-100.'
+            },
+            {
+                id: 'red-oxide',
+                name: 'Kansai Red Oxide Primer',
+                category: 'Cat Dasar (Primer)',
+                tier: 'Ekonomis',
+                minSpread: 10,
+                maxSpread: 12,
+                unit: 'kg',
+                dryTime: 'Overnight',
+                packs: [1, 5, 25],
+                func: 'Lapisan dasar antikarat ekonomis sebelum pengecatan akhir.',
+                pros: [
+                    'Kualitas antikarat baik',
+                    'Daya lekat baik',
+                    'Cepat kering',
+                    'Mudah diaplikasikan'
+                ],
+                system: 'Bersihkan besi; aplikasikan 1x Red Oxide Primer.'
+            }
+        ];
+
+        const CATEGORIES = ['Semua', 'Eksterior', 'Interior', 'Anti Bocor', 'Kayu & Besi', 'Cat Dasar (Primer)'];
+
+        // State Aplikasi
+        let state = {
+            selectedCategory: 'Semua',
+            selectedProductId: PRODUCTS[0].id,
+            detailOpen: false,
+            calcMode: 'bidang', // 'bidang' | 'ruang'
+            directAreaMode: false,
+            bidangRows: [{ p: 6, t: 3.5 }],
+            coats: 2,
+            selectedPackMode: 'auto' // 'auto' | number (ukuran kemasan)
+        };
+
+        // Helper Format Angka Indonesia
+        const fmt = (num, dec = 1) => Number(num).toFixed(dec).replace('.', ',');
+        const getSpreadUnit = (p) => p.spreadUnit || p.unit;
+        const getPackLabel = (size, unit) => {
+            if (size >= 18) return `Pail ${String(size).replace('.', ',')} ${unit}`;
+            if (size >= 2.5) return `Galon ${String(size).replace('.', ',')} ${unit}`;
+            return `Kaleng ${String(size).replace('.', ',')} ${unit}`;
+        };
+
+        // Tampilkan Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        // Toggle Theme
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Render Category Tabs
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const active = state.selectedCategory === cat;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = cat;
+                btn.className = active
+                    ? 'shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-jw-navy text-white shadow-md shadow-jw-navy/20 transition-all'
+                    : 'shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-sky-100 dark:hover:bg-slate-700 transition-all';
+                btn.addEventListener('click', () => {
+                    state.selectedCategory = cat;
+                    renderCategories();
+                    renderProducts();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // Render Product Grid
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const filtered = state.selectedCategory === 'Semua'
+                ? PRODUCTS
+                : PRODUCTS.filter(p => p.category === state.selectedCategory);
+
+            document.getElementById('product-count').textContent = `Menampilkan ${filtered.length} produk`;
+            grid.innerHTML = '';
+
+            filtered.forEach(p => {
+                const active = state.selectedProductId === p.id;
+                const avgRaw = (p.minSpread + p.maxSpread) / 2;
+                const avgAdj = avgRaw * 0.9;
+                const sUnit = getSpreadUnit(p);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = active
+                    ? 'text-left p-3.5 rounded-2xl border-2 border-jw-blue bg-sky-50/90 dark:bg-sky-950/50 dark:border-sky-400 shadow-sm transition-all'
+                    : 'text-left p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/60 hover:border-jw-blue/60 hover:bg-sky-50/40 dark:hover:bg-slate-800 transition-all';
+
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${active ? 'bg-jw-blue text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${p.tier}</span>
+                        <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">${p.category}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">${p.name}</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                        Sebar aman: <strong class="text-jw-navy dark:text-sky-300">${fmt(avgAdj, p.minSpread === p.maxSpread ? 2 : 1)} m²/${sUnit}</strong>
+                    </div>
+                `;
+                btn.addEventListener('click', () => {
+                    state.selectedProductId = p.id;
+                    state.selectedPackMode = 'auto';
+                    renderProducts();
+                    updateSelectedProductUI();
+                    calculateAll();
+                });
+                grid.appendChild(btn);
+            });
+        }
+
+        // Update Selected Product Bar & Detail Panel
+        function updateSelectedProductUI() {
+            const p = PRODUCTS.find(x => x.id === state.selectedProductId);
+            const sUnit = getSpreadUnit(p);
+            const avgRaw = (p.minSpread + p.maxSpread) / 2;
+            const rawStr = p.minSpread === p.maxSpread
+                ? `${fmt(p.minSpread, 1)} m²/${sUnit}`
+                : `${p.minSpread}-${p.maxSpread} m²/${sUnit}`;
+            const adjMin = p.minSpread * 0.9;
+            const adjMax = p.maxSpread * 0.9;
+            const adjAvg = avgRaw * 0.9;
+            const adjStr = p.minSpread === p.maxSpread
+                ? `${fmt(adjAvg, 2)} m²/${sUnit}`
+                : `${fmt(adjMin, 1)} - ${fmt(adjMax, 1)} m²/${sUnit} (rata-rata ${fmt(adjAvg, 2).replace(',00','')})`;
+
+            document.getElementById('sel-badge').textContent = p.tier;
+            document.getElementById('sel-category').textContent = p.category;
+            document.getElementById('sel-name').textContent = p.name;
+            document.getElementById('sel-raw-spread').textContent = rawStr;
+            document.getElementById('sel-adj-spread').textContent = adjStr;
+
+            // Detail Panel
+            document.getElementById('det-raw').textContent = rawStr;
+            document.getElementById('det-adj').textContent = p.minSpread === p.maxSpread
+                ? `${fmt(adjAvg, 2)} m²/${sUnit}`
+                : `${fmt(adjMin, 1)} - ${fmt(adjMax, 1)} m²/${sUnit}`;
+            document.getElementById('det-dry').textContent = p.dryTime;
+            document.getElementById('det-pack').textContent = p.packs.map(s => String(s).replace('.', ',')).join(', ') + ` ${p.unit}`;
+            document.getElementById('det-func').textContent = p.func;
+            document.getElementById('det-sys').textContent = p.system;
+            document.getElementById('det-pros').innerHTML = p.pros.map(item => `<li>${item}</li>`).join('');
+
+            renderPackOptions(p);
+        }
+
+        // Toggle Detail Panel
+        document.getElementById('toggle-detail-btn').addEventListener('click', () => {
+            state.detailOpen = !state.detailOpen;
+            const panel = document.getElementById('product-detail-panel');
+            const text = document.getElementById('toggle-detail-text');
+            if (state.detailOpen) {
+                panel.classList.remove('hidden');
+                text.textContent = 'Tutup Detail Produk';
+            } else {
+                panel.classList.add('hidden');
+                text.textContent = 'Lihat Detail Produk';
+            }
+        });
+
+        // Calculator Tab Switcher
+        const tabBidang = document.getElementById('tab-bidang');
+        const tabRuang = document.getElementById('tab-ruang');
+        const panelBidang = document.getElementById('panel-bidang');
+        const panelRuang = document.getElementById('panel-ruang');
+
+        tabBidang.addEventListener('click', () => {
+            state.calcMode = 'bidang';
+            tabBidang.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-700 text-jw-navy dark:text-white shadow-sm';
+            tabRuang.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-jw-navy dark:hover:text-white';
+            panelBidang.classList.remove('hidden');
+            panelRuang.classList.add('hidden');
+            calculateAll();
+        });
+
+        tabRuang.addEventListener('click', () => {
+            state.calcMode = 'ruang';
+            tabRuang.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white dark:bg-slate-700 text-jw-navy dark:text-white shadow-sm';
+            tabBidang.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-jw-navy dark:hover:text-white';
+            panelRuang.classList.remove('hidden');
+            panelBidang.classList.add('hidden');
+            calculateAll();
+        });
+
+        // Direct Area Toggle
+        document.getElementById('btn-toggle-direct-area').addEventListener('click', (e) => {
+            state.directAreaMode = !state.directAreaMode;
+            document.getElementById('bidang-multi-wrap').classList.toggle('hidden', state.directAreaMode);
+            document.getElementById('bidang-direct-wrap').classList.toggle('hidden', !state.directAreaMode);
+            e.target.textContent = state.directAreaMode ? 'Input Panjang × Tinggi' : 'Input Luas Langsung';
+            calculateAll();
+        });
+
+        // Render Multi-Bidang Rows
+        function renderBidangRows() {
+            const list = document.getElementById('bidang-list');
+            list.innerHTML = '';
+            state.bidangRows.forEach((row, idx) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-2 bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-2xl border border-slate-200/70 dark:border-slate-700';
+                div.innerHTML = `
+                    <div class="text-[11px] font-bold text-slate-400 w-6 text-center shrink-0">#${idx + 1}</div>
+                    <div class="flex-1 grid grid-cols-2 gap-2">
+                        <div class="relative">
+                            <input type="number" min="0" step="0.1" value="${row.p}" data-idx="${idx}" data-key="p" placeholder="Panjang" class="bidang-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-jw-blue">
+                            <span class="absolute right-2.5 top-2 text-[10px] text-slate-400">m (P)</span>
+                        </div>
+                        <div class="relative">
+                            <input type="number" min="0" step="0.1" value="${row.t}" data-idx="${idx}" data-key="t" placeholder="Tinggi" class="bidang-input w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-jw-blue">
+                            <span class="absolute right-2.5 top-2 text-[10px] text-slate-400">m (T)</span>
+                        </div>
+                    </div>
+                    <div class="text-xs font-bold text-jw-navy dark:text-sky-300 w-16 text-right shrink-0">${fmt((row.p || 0) * (row.t || 0))} m²</div>
+                    ${state.bidangRows.length > 1 ? `<button type="button" data-del="${idx}" class="btn-del-bidang p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg" title="Hapus"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>` : ''}
+                `;
+                list.appendChild(div);
+            });
+
+            document.querySelectorAll('.bidang-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const i = parseInt(e.target.dataset.idx);
+                    const k = e.target.dataset.key;
+                    state.bidangRows[i][k] = Math.max(0, parseFloat(e.target.value) || 0);
+                    const rowTotal = (state.bidangRows[i].p || 0) * (state.bidangRows[i].t || 0);
+                    e.target.closest('div.flex.items-center').querySelector('.text-right').textContent = `${fmt(rowTotal)} m²`;
+                    calculateAll();
+                });
+            });
+
+            document.querySelectorAll('.btn-del-bidang').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const i = parseInt(e.currentTarget.dataset.del);
+                    state.bidangRows.splice(i, 1);
+                    renderBidangRows();
+                    calculateAll();
+                });
+            });
+        }
+
+        document.getElementById('btn-add-bidang').addEventListener('click', () => {
+            state.bidangRows.push({ p: 3, t: 3 });
+            renderBidangRows();
+            calculateAll();
+        });
+
+        // Coats Selection
+        document.querySelectorAll('.coat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.coats = parseInt(btn.dataset.coats);
+                document.querySelectorAll('.coat-btn').forEach(b => {
+                    const active = parseInt(b.dataset.coats) === state.coats;
+                    b.className = active
+                        ? 'coat-btn py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all bg-jw-navy text-white border-jw-navy shadow-md shadow-jw-navy/20'
+                        : 'coat-btn py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition-all bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+                });
+                calculateAll();
+            });
+        });
+
+        // Render Pack Confirmation Options
+        function renderPackOptions(p) {
+            const container = document.getElementById('pack-options');
+            container.innerHTML = '';
+
+            const autoBtn = document.createElement('button');
+            autoBtn.type = 'button';
+            autoBtn.textContent = '✨ Otomatis (Paling Hemat)';
+            autoBtn.className = state.selectedPackMode === 'auto'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-jw-blue text-white shadow-sm'
+                : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+            autoBtn.addEventListener('click', () => {
+                state.selectedPackMode = 'auto';
+                renderPackOptions(p);
+                calculateAll();
+            });
+            container.appendChild(autoBtn);
+
+            if (p.packs.length > 1) {
+                p.packs.forEach(size => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = `Hanya ${String(size).replace('.', ',')} ${p.unit}`;
+                    btn.className = state.selectedPackMode === size
+                        ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-jw-blue text-white shadow-sm'
+                        : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+                    btn.addEventListener('click', () => {
+                        state.selectedPackMode = size;
+                        renderPackOptions(p);
+                        calculateAll();
+                    });
+                    container.appendChild(btn);
+                });
+            }
+        }
+
+        // Hitung Kombinasi Kemasan Paling Efisien
+        function getBestPackCombo(needed, packs) {
+            if (needed <= 0) return { items: [], totalProvided: 0, waste: 0 };
+            const sorted = [...packs].sort((a, b) => b - a);
+            if (sorted.length === 1) {
+                const count = Math.ceil(needed / sorted[0]);
+                const total = count * sorted[0];
+                return {
+                    items: [{ size: sorted[0], count }],
+                    totalProvided: total,
+                    waste: total - needed
+                };
+            }
+
+            // Greedy + cek pembulatan ke atas kemasan besar jika lebih hemat sisa
+            let remaining = needed;
+            const combo = {};
+            for (let i = 0; i < sorted.length; i++) {
+                const size = sorted[i];
+                if (i === sorted.length - 1) {
+                    const cnt = Math.ceil(remaining / size);
+                    if (cnt > 0) combo[size] = (combo[size] || 0) + cnt;
+                    remaining = 0;
+                } else {
+                    const cnt = Math.floor(remaining / size);
+                    if (cnt > 0) {
+                        combo[size] = cnt;
+                        remaining -= cnt * size;
+                    }
+                }
+            }
+
+            const totalProvided = Object.entries(combo).reduce((acc, [s, c]) => acc + parseFloat(s) * c, 0);
+            const items = Object.entries(combo)
+                .map(([s, c]) => ({ size: parseFloat(s), count: c }))
+                .sort((a, b) => b.size - a.size);
+
+            return { items, totalProvided, waste: Math.max(0, totalProvided - needed) };
+        }
+
+        // Main Calculation Function
+        let latestSummaryText = '';
+        function calculateAll() {
+            const p = PRODUCTS.find(x => x.id === state.selectedProductId);
+            let netArea = 0;
+
+            if (state.calcMode === 'bidang') {
+                const gross = state.directAreaMode
+                    ? Math.max(0, parseFloat(document.getElementById('input-direct-area').value) || 0)
+                    : state.bidangRows.reduce((sum, r) => sum + ((r.p || 0) * (r.t || 0)), 0);
+                const deduct = Math.max(0, parseFloat(document.getElementById('input-bidang-deduct').value) || 0);
+                netArea = Math.max(0, gross - deduct);
+            } else {
+                const P = Math.max(0, parseFloat(document.getElementById('ruang-p').value) || 0);
+                const L = Math.max(0, parseFloat(document.getElementById('ruang-l').value) || 0);
+                const T = Math.max(0, parseFloat(document.getElementById('ruang-t').value) || 0);
+                const incPlafon = document.getElementById('ruang-plafon').checked;
+                const wallArea = 2 * (P + L) * T;
+                const plafonArea = incPlafon ? (P * L) : 0;
+                const pintuTotal = (parseFloat(document.getElementById('pintu-qty').value) || 0) * (parseFloat(document.getElementById('pintu-area').value) || 0);
+                const jendelaTotal = (parseFloat(document.getElementById('jendela-qty').value) || 0) * (parseFloat(document.getElementById('jendela-area').value) || 0);
+                const deduct = pintuTotal + jendelaTotal;
+                netArea = Math.max(0, wallArea + plafonArea - deduct);
+
+                document.getElementById('ruang-summary-box').innerHTML = `
+                    <div class="flex justify-between"><span>Luas Dinding (2 × (${P} + ${L}) × ${T}):</span><strong>${fmt(wallArea)} m²</strong></div>
+                    ${incPlafon ? `<div class="flex justify-between"><span>Luas Plafon (${P} × ${L}):</span><strong>+${fmt(plafonArea)} m²</strong></div>` : ''}
+                    <div class="flex justify-between text-rose-600 dark:text-rose-400"><span>Pengurangan Pintu &amp; Jendela:</span><strong>-${fmt(deduct)} m²</strong></div>
+                    <div class="flex justify-between pt-1 border-t border-slate-300/70 dark:border-slate-700 text-jw-navy dark:text-white font-bold"><span>Total Luas Bersih:</span><span>${fmt(netArea)} m²</span></div>
+                `;
+            }
+
+            const totalPaintArea = netArea * state.coats;
+            const avgRaw = (p.minSpread + p.maxSpread) / 2;
+            const avgAdj = avgRaw * 0.9;
+            const minAdj = p.minSpread * 0.9;
+            const maxAdj = p.maxSpread * 0.9;
+
+            const neededAvg = totalPaintArea > 0 ? totalPaintArea / avgAdj : 0;
+            const neededLow = totalPaintArea > 0 ? totalPaintArea / maxAdj : 0;
+            const neededHigh = totalPaintArea > 0 ? totalPaintArea / minAdj : 0;
+
+            document.getElementById('res-coats-label').textContent = `${state.coats}x Lapis`;
+            document.getElementById('res-coats-num').textContent = state.coats;
+            document.getElementById('res-area').textContent = `${fmt(netArea)} m²`;
+            document.getElementById('res-total-area').textContent = `${fmt(totalPaintArea)} m²`;
+            document.getElementById('res-qty').textContent = `${fmt(neededAvg)} ${p.unit}`;
+            document.getElementById('res-range').textContent = p.minSpread === p.maxSpread
+                ? `${fmt(neededAvg)} ${p.unit}`
+                : `${fmt(neededLow)} - ${fmt(neededHigh)} ${p.unit}`;
+
+            // Kemasan
+            let packResult;
+            let modeTitle;
+            if (state.selectedPackMode === 'auto') {
+                packResult = getBestPackCombo(neededAvg, p.packs);
+                modeTitle = 'Rekomendasi Paling Efisien:';
+            } else {
+                const chosenSize = state.selectedPackMode;
+                const count = neededAvg > 0 ? Math.ceil(neededAvg / chosenSize) : 0;
+                const total = count * chosenSize;
+                packResult = {
+                    items: count > 0 ? [{ size: chosenSize, count }] : [],
+                    totalProvided: total,
+                    waste: Math.max(0, total - neededAvg)
+                };
+                modeTitle = `Konfirmasi Kemasan ${String(chosenSize).replace('.', ',')} ${p.unit}:`;
+            }
+
+            document.getElementById('pack-mode-title').textContent = modeTitle;
+            const breakdownStr = packResult.items.length > 0
+                ? packResult.items.map(it => `${it.count} × ${getPackLabel(it.size, p.unit)}`).join(' + ')
+                : 'Masukkan luas bidang > 0 m²';
+            document.getElementById('pack-breakdown').textContent = breakdownStr;
+            document.getElementById('pack-waste').textContent = packResult.items.length > 0
+                ? `Total tersedia: ${fmt(packResult.totalProvided)} ${p.unit} (Sisa / cadangan ±${fmt(packResult.waste)} ${p.unit})`
+                : '-';
+
+            // Siapkan teks WA & Copy
+            latestSummaryText =
+`Halo *Jaya Warna — Toko Cat Inspirasi*, saya ingin konsultasi kebutuhan cat berikut:
+
+• *Produk:* ${p.name} (${p.category})
+• *Mode Hitung:* ${state.calcMode === 'bidang' ? 'Kalkulator Bidang' : 'Kalkulator Ruang'}
+• *Luas Bersih:* ${fmt(netArea)} m²
+• *Jumlah Lapisan:* ${state.coats}x lapis (Total bidang: ${fmt(totalPaintArea)} m²)
+• *Daya Sebar Toleransi (-10%):* ${fmt(avgAdj, 2).replace(',00','')} m²/${getSpreadUnit(p)}
+• *Estimasi Kebutuhan:* ${fmt(neededAvg)} ${p.unit}
+• *Pilihan Kemasan:* ${breakdownStr}
+• *Total Didapat:* ${fmt(packResult.totalProvided)} ${p.unit} (Sisa ±${fmt(packResult.waste)} ${p.unit})
+
+Mohon info harga & ketersediaan stoknya. Terima kasih!`;
+        }
+
+        // Bind Input Listeners
+        ['input-direct-area', 'input-bidang-deduct', 'ruang-p', 'ruang-l', 'ruang-t', 'ruang-plafon', 'pintu-qty', 'pintu-area', 'jendela-qty', 'jendela-area'].forEach(id => {
+            document.getElementById(id).addEventListener('input', calculateAll);
+            document.getElementById(id).addEventListener('change', calculateAll);
+        });
+
+        // Salin Hasil (menggunakan document.execCommand('copy') agar aman di iFrame)
+        document.getElementById('btn-copy').addEventListener('click', () => {
+            const ta = document.createElement('textarea');
+            ta.value = latestSummaryText;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Hasil perhitungan berhasil disalin!');
+            } catch (err) {
+                showToast('Gagal menyalin teks.');
+            }
+            document.body.removeChild(ta);
+        });
+
+        // Kirim WhatsApp
+        document.getElementById('btn-wa').addEventListener('click', () => {
+            const phone = '6285693682046';
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(latestSummaryText)}`;
+            window.open(url, '_blank');
+        });
+
+        // Inisialisasi Awal
+        renderCategories();
+        renderProducts();
+        renderBidangRows();
+        updateSelectedProductUI();
+        calculateAll();
+    </script>
+</body>
+</html>
